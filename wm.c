@@ -1,6 +1,7 @@
 #include <X11/Xlib.h>
 #include <stdio.h>
 #include <string.h>
+#include <X11/keysym.h>
 
 int main(void)
 {
@@ -9,6 +10,8 @@ int main(void)
 	int screen;
 	unsigned int width;
 	unsigned int height;
+	Window root;
+	KeyCode tab_keycode;
 
 	display = XOpenDisplay(NULL);
 	if (!display)
@@ -16,11 +19,16 @@ int main(void)
 		return 1;
 	}
 
+	root = DefaultRootWindow(display);
+	tab_keycode = XKeysymToKeycode(display, XK_Tab);
 	screen = DefaultScreen(display);
 	width = DisplayWidth(display, screen);
 	height = DisplayHeight(display, screen);
 
-	XSelectInput(display, DefaultRootWindow(display), SubstructureRedirectMask);
+	XGrabKey(display, tab_keycode, Mod4Mask, root, False, GrabModeAsync, GrabModeAsync);
+	XGrabKey(display, tab_keycode, Mod4Mask | ShiftMask, root, False, GrabModeAsync, GrabModeAsync);
+
+	XSelectInput(display, root, SubstructureRedirectMask);
 	for (;;)
 	{
 		XNextEvent(display, &event);
@@ -46,6 +54,11 @@ int main(void)
 			conf_ev.xconfigure.border_width = event.xconfigurerequest.border_width;
 
 			XSendEvent(display, event.xconfigurerequest.window, False, StructureNotifyMask, &conf_ev);
+		}
+
+		else if (event.type == KeyPress)
+		{
+			printf("Pressed: %u\n", event.xkey.keycode);
 		}
 	}
 	return 0;

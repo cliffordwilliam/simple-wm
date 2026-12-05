@@ -3,6 +3,14 @@
 #include <string.h>
 #include <X11/keysym.h>
 
+int error_handler(Display *display, XErrorEvent *error)
+{
+	(void)display;
+	fprintf(stderr, "Error Code: %d\n", error->error_code);
+	fprintf(stderr, "Request Code: %d\n", error->request_code);
+	return 0;
+}
+
 int main(void)
 {
 	Display * display;
@@ -19,6 +27,8 @@ int main(void)
 		return 1;
 	}
 
+	XSetErrorHandler(error_handler);
+
 	root = DefaultRootWindow(display);
 	tab_keycode = XKeysymToKeycode(display, XK_Tab);
 	screen = DefaultScreen(display);
@@ -32,7 +42,6 @@ int main(void)
 	for (;;)
 	{
 		XNextEvent(display, &event);
-		printf("%d\n", event.type);
 		if (event.type == MapRequest)
 		{
 			XMoveResizeWindow(display, event.xmaprequest.window, 0, 0, width, height);
@@ -58,11 +67,7 @@ int main(void)
 
 		else if (event.type == KeyPress)
 		{
-			printf("%u\n", event.xkey.state);
-			bool shift_pressed = (event.xkey.state & ShiftMask) != 0;
-			printf("Pressed: %u\n", event.xkey.keycode);
-			printf("Shift Pressed: %u\n", shift_pressed);
-			if (shift_pressed)
+			if ((event.xkey.state & ShiftMask) != 0)
 			{
 				XCirculateSubwindowsDown(display, root);
 			}

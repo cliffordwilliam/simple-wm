@@ -58,7 +58,18 @@ int main(void)
 
 		else if (event.type == KeyPress)
 		{
+			printf("%u\n", event.xkey.state);
+			bool shift_pressed = (event.xkey.state & ShiftMask) != 0;
 			printf("Pressed: %u\n", event.xkey.keycode);
+			printf("Shift Pressed: %u\n", shift_pressed);
+			if (shift_pressed)
+			{
+				XCirculateSubwindowsDown(display, root);
+			}
+			else
+			{
+				XCirculateSubwindowsUp(display, root);
+			}
 		}
 	}
 	return 0;

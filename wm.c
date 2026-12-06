@@ -5,6 +5,31 @@
 #include <unistd.h>
 #include <signal.h>
 
+void focus_top_window(Display *display, Window root)
+{
+	Window *children = NULL;
+	unsigned int n_children = 0;
+	Window root_return;
+	Window parent_return;
+	if (XQueryTree(display, root, &root_return, &parent_return, &children, &n_children) != 0)
+	{
+		if (children != NULL)
+		{
+			for (int i = (int)n_children - 1; i >= 0; i--)
+			{
+				Window child = children[i];
+				XWindowAttributes attrs;
+				if (XGetWindowAttributes(display, child, &attrs) != 0 && attrs.map_state == IsViewable && !attrs.override_redirect)
+				{
+					XSetInputFocus(display, child, RevertToPointerRoot, CurrentTime);
+					break;
+				}
+			}
+			XFree(children);
+		}
+	}
+}
+
 int error_handler(Display *display, XErrorEvent *error)
 {
 	(void)display;
@@ -55,6 +80,8 @@ int main(void)
 			XMoveResizeWindow(display, event.xmaprequest.window, 0, 0, width, height);
 			XSetWindowBorderWidth(display, event.xmaprequest.window, 0);
 			XMapWindow(display, event.xmaprequest.window);
+			XRaiseWindow(display, event.xmaprequest.window);
+			focus_top_window(display, root);
 		}
 
 		else if (event.type == ConfigureRequest)
@@ -95,10 +122,12 @@ int main(void)
 			else if (event.xkey.keycode == prev_keycode)
 			{
 				XCirculateSubwindowsDown(display, root);
+				focus_top_window(display, root);
 			}
 			else if (event.xkey.keycode == next_keycode)
 			{
 				XCirculateSubwindowsUp(display, root);
+				focus_top_window(display, root);
 			}
 		}
 	}

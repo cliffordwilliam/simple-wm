@@ -21,7 +21,8 @@ int main(void)
 	unsigned int width;
 	unsigned int height;
 	Window root;
-	KeyCode tab_keycode;
+	KeyCode prev_keycode;
+	KeyCode next_keycode;
 	KeyCode return_keycode;
 
 	display = XOpenDisplay(NULL);
@@ -35,14 +36,15 @@ int main(void)
 
 	root = DefaultRootWindow(display);
 	return_keycode = XKeysymToKeycode(display, XK_Return);
-	tab_keycode = XKeysymToKeycode(display, XK_Tab);
+	prev_keycode = XKeysymToKeycode(display, XK_j);
+	next_keycode = XKeysymToKeycode(display, XK_semicolon);
 	screen = DefaultScreen(display);
 	width = DisplayWidth(display, screen);
 	height = DisplayHeight(display, screen);
 
 	XGrabKey(display, return_keycode, Mod4Mask, root, False, GrabModeAsync, GrabModeAsync);
-	XGrabKey(display, tab_keycode, Mod4Mask, root, False, GrabModeAsync, GrabModeAsync);
-	XGrabKey(display, tab_keycode, Mod4Mask | ShiftMask, root, False, GrabModeAsync, GrabModeAsync);
+	XGrabKey(display, prev_keycode, Mod4Mask, root, False, GrabModeAsync, GrabModeAsync);
+	XGrabKey(display, next_keycode, Mod4Mask, root, False, GrabModeAsync, GrabModeAsync);
 
 	XSelectInput(display, root, SubstructureRedirectMask);
 	for (;;)
@@ -90,11 +92,11 @@ int main(void)
 					_exit(127);
 				}
 			}
-			else if ((event.xkey.state & ShiftMask) != 0)
+			else if (event.xkey.keycode == prev_keycode)
 			{
 				XCirculateSubwindowsDown(display, root);
 			}
-			else
+			else if (event.xkey.keycode == next_keycode)
 			{
 				XCirculateSubwindowsUp(display, root);
 			}

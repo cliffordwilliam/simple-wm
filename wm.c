@@ -2,6 +2,8 @@
 #include <stdio.h>
 #include <string.h>
 #include <X11/keysym.h>
+#include <unistd.h>
+#include <signal.h>
 
 int error_handler(Display *display, XErrorEvent *error)
 {
@@ -20,6 +22,7 @@ int main(void)
 	unsigned int height;
 	Window root;
 	KeyCode tab_keycode;
+	KeyCode return_keycode;
 
 	display = XOpenDisplay(NULL);
 	if (!display)
@@ -27,14 +30,17 @@ int main(void)
 		return 1;
 	}
 
+	signal(SIGCHLD, SIG_IGN);
 	XSetErrorHandler(error_handler);
 
 	root = DefaultRootWindow(display);
+	return_keycode = XKeysymToKeycode(display, XK_Return);
 	tab_keycode = XKeysymToKeycode(display, XK_Tab);
 	screen = DefaultScreen(display);
 	width = DisplayWidth(display, screen);
 	height = DisplayHeight(display, screen);
 
+	XGrabKey(display, return_keycode, Mod4Mask, root, False, GrabModeAsync, GrabModeAsync);
 	XGrabKey(display, tab_keycode, Mod4Mask, root, False, GrabModeAsync, GrabModeAsync);
 	XGrabKey(display, tab_keycode, Mod4Mask | ShiftMask, root, False, GrabModeAsync, GrabModeAsync);
 
@@ -67,7 +73,24 @@ int main(void)
 
 		else if (event.type == KeyPress)
 		{
-			if ((event.xkey.state & ShiftMask) != 0)
+			if (event.xkey.keycode == return_keycode)
+			{
+				pid_t pid = fork();
+				if (pid == -1)
+				{
+					fprintf(stderr, "Fork failed\n");
+				}
+				else if (pid == 0)
+				{
+					signal(SIGCHLD, SIG_DFL);
+					setsid();
+					close(ConnectionNumber(display));
+					char *args[] = { "xterm", NULL };
+					execvp(args[0], args);
+					_exit(127);
+				}
+			}
+			else if ((event.xkey.state & ShiftMask) != 0)
 			{
 				XCirculateSubwindowsDown(display, root);
 			}

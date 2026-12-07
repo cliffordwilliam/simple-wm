@@ -97,7 +97,7 @@ int main(void)
 	XGrabKey(display, prev_keycode, Mod4Mask, root, False, GrabModeAsync, GrabModeAsync);
 	XGrabKey(display, next_keycode, Mod4Mask, root, False, GrabModeAsync, GrabModeAsync);
 
-	XSelectInput(display, root, SubstructureRedirectMask);
+	XSelectInput(display, root, SubstructureRedirectMask | SubstructureNotifyMask);
 	for (;;)
 	{
 		XNextEvent(display, &event);
@@ -154,6 +154,11 @@ int main(void)
 				XCirculateSubwindowsUp(display, root);
 				focus_top_window(display, root);
 			}
+		}
+
+		else if (event.type == UnmapNotify)
+		{
+			focus_top_window(display, root);
 		}
 	}
 	return 0;

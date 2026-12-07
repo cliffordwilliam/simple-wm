@@ -5,6 +5,23 @@
 #include <unistd.h>
 #include <signal.h>
 
+void spawn(Display *display, char *args[])
+{
+	pid_t pid = fork();
+	if (pid == -1)
+	{
+		fprintf(stderr, "Fork failed\n");
+	}
+	else if (pid == 0)
+	{
+		signal(SIGCHLD, SIG_DFL);
+		setsid();
+		close(ConnectionNumber(display));
+		execvp(args[0], args);
+		_exit(127);
+	}
+}
+
 void focus_top_window(Display *display, Window root)
 {
 	Window *children = NULL;
@@ -104,20 +121,7 @@ int main(void)
 		{
 			if (event.xkey.keycode == return_keycode)
 			{
-				pid_t pid = fork();
-				if (pid == -1)
-				{
-					fprintf(stderr, "Fork failed\n");
-				}
-				else if (pid == 0)
-				{
-					signal(SIGCHLD, SIG_DFL);
-					setsid();
-					close(ConnectionNumber(display));
-					char *args[] = { "xterm", NULL };
-					execvp(args[0], args);
-					_exit(127);
-				}
+				spawn(display, (char *[]){ "xterm", NULL });
 			}
 			else if (event.xkey.keycode == prev_keycode)
 			{

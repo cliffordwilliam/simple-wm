@@ -66,6 +66,9 @@ int main(void)
 	KeyCode prev_keycode;
 	KeyCode next_keycode;
 	KeyCode return_keycode;
+	KeyCode b_keycode;
+	KeyCode g_keycode;
+	KeyCode a_keycode;
 
 	display = XOpenDisplay(NULL);
 	if (!display)
@@ -78,6 +81,9 @@ int main(void)
 
 	root = DefaultRootWindow(display);
 	return_keycode = XKeysymToKeycode(display, XK_Return);
+	b_keycode = XKeysymToKeycode(display, XK_b);
+	g_keycode = XKeysymToKeycode(display, XK_g);
+	a_keycode = XKeysymToKeycode(display, XK_a);
 	prev_keycode = XKeysymToKeycode(display, XK_j);
 	next_keycode = XKeysymToKeycode(display, XK_semicolon);
 	screen = DefaultScreen(display);
@@ -85,6 +91,9 @@ int main(void)
 	height = DisplayHeight(display, screen);
 
 	XGrabKey(display, return_keycode, Mod4Mask, root, False, GrabModeAsync, GrabModeAsync);
+	XGrabKey(display, b_keycode, Mod4Mask, root, False, GrabModeAsync, GrabModeAsync);
+	XGrabKey(display, g_keycode, Mod4Mask, root, False, GrabModeAsync, GrabModeAsync);
+	XGrabKey(display, a_keycode, Mod4Mask, root, False, GrabModeAsync, GrabModeAsync);
 	XGrabKey(display, prev_keycode, Mod4Mask, root, False, GrabModeAsync, GrabModeAsync);
 	XGrabKey(display, next_keycode, Mod4Mask, root, False, GrabModeAsync, GrabModeAsync);
 
@@ -122,6 +131,18 @@ int main(void)
 			if (event.xkey.keycode == return_keycode)
 			{
 				spawn(display, (char *[]){ "xterm", NULL });
+			}
+			else if (event.xkey.keycode == b_keycode)
+			{
+				spawn(display, (char *[]){ "chromium", NULL });
+			}
+			else if (event.xkey.keycode == g_keycode)
+			{
+				spawn(display, (char *[]){ "godot", NULL });
+			}
+			else if (event.xkey.keycode == a_keycode)
+			{
+				spawn(display, (char *[]){ "aseprite", NULL });
 			}
 			else if (event.xkey.keycode == prev_keycode)
 			{
